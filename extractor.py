@@ -110,7 +110,18 @@ def extract_snippets(
         snippets.append(snippet)
     # Sort snippets in natural reading order: top-to-bottom then left-to-right,
     # then assign sequential IDs starting at 1.
-    snippets.sort(key=lambda s: (s["orig_bbox"][1], s["orig_bbox"][0]))
+    
+    # Boxes whose tops are within half a box-height of the first box on a line
+    # are treated as the same line, so tiny y-offsets don't scramble the order.
+    snippets.sort(key=lambda s: s["orig_bbox"][1])
+    lines: List[List[Dict]] = []
+    for snippet in snippets:
+        if lines and snippet["orig_bbox"][1] - lines[-1][0]["orig_bbox"][1] <= 0.5 * lines[-1][0]["orig_bbox"][3]:
+            lines[-1].append(snippet)
+        else:
+            lines.append([snippet])
+    snippets = [s for line in lines for s in sorted(line, key=lambda s: s["orig_bbox"][0])]
+
     for idx, snippet in enumerate(snippets, start=1):
         snippet["id"] = idx
     return snippets
