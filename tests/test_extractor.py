@@ -140,3 +140,12 @@ def test_extract_text_real_ocr_on_highlighted_text():
 
     text = extractor.extract_text(img)
     assert "HighlightHunter" in text or "Highlight" in text
+
+def test_extract_snippets_same_line_with_small_y_offset(sample_image):
+    # Right box is 3px higher but on the same line; left box must still come first.
+    detections = [
+        {"color": "green", "bbox": (60, 12, 20, 10), "area": 200},
+        {"color": "yellow", "bbox": (10, 15, 30, 10), "area": 300},
+    ]
+    snippets = extractor.extract_snippets(sample_image, detections, padding=0)
+    assert [s["color"] for s in snippets] == ["yellow", "green"]

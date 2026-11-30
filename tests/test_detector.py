@@ -135,3 +135,24 @@ def test_annotated_image_preserves_rgb_channels():
     )
     assert len(detections) == 1
     assert annotated.getpixel((5, 5)) == (0, 0, 200)
+
+def test_full_width_single_line_highlight_is_detected():
+    # Wide, thin highlight (aspect ratio ~30) must not be filtered out.
+    img = Image.new("RGB", (800, 100), color="white")
+    ImageDraw.Draw(img).rectangle([20, 40, 620, 60], fill=(255, 255, 0))
+    detections, _, _ = detect_highlights(img, min_area=100, thresholds={"yellow": DEFAULT_THRESHOLDS["yellow"]})
+    assert len(detections) == 1
+
+
+def test_pastel_pink_highlight_is_detected():
+    img = Image.new("RGB", (300, 100), color="white")
+    ImageDraw.Draw(img).rectangle([20, 30, 220, 55], fill=(255, 192, 203))
+    detections, _, _ = detect_highlights(img, min_area=100, thresholds={"pink": DEFAULT_THRESHOLDS["pink"]})
+    assert len(detections) == 1 and detections[0]["color"] == "pink"
+
+
+def test_plain_white_and_beige_paper_not_detected():
+    for paper in [(255, 255, 255), (245, 240, 225)]:
+        img = Image.new("RGB", (300, 100), color=paper)
+        detections, _, _ = detect_highlights(img)
+        assert detections == []

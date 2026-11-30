@@ -16,9 +16,9 @@ DEFAULT_THRESHOLDS = {
     },
     "pink": {
         # Pink (magenta) often spans the hue wrap‑around region.
-        "lower1": (140, 80, 80),
+        "lower1": (140, 40, 120),
         "upper1": (179, 255, 255),
-        "lower2": (0, 80, 80),
+        "lower2": (0, 50, 120),
         "upper2": (10, 255, 255),
     },
 }
@@ -104,7 +104,7 @@ def detect_highlights(
     min_area: int = 500,
     min_width: int = 20,
     min_height: int = 10,
-    max_aspect: float = 10.0,
+    max_aspect: float = 100.0,
     thresholds: Dict = DEFAULT_THRESHOLDS,
 ) -> List:
     """Detect highlighted regions in a *pil_image*.
