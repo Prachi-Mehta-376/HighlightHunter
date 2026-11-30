@@ -1,9 +1,20 @@
 """Extractor module for cropping highlighted snippets and running OCR."""
-
+import os
 from typing import List, Dict
 import cv2
 import numpy as np
-import pytesseract
+try:
+    import pytesseract
+except ImportError:  # pragma: no cover
+    pytesseract = None  # type: ignore
+    # The OCR functionality will raise a clear error when used.
+    # This allows the rest of the module (snippet extraction) to work
+    # without requiring the external Tesseract binary.
+
+tesseract_path = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+
+if pytesseract is not None and os.path.isfile(tesseract_path):
+    pytesseract.pytesseract.tesseract_cmd = tesseract_path
 from PIL import Image
 
 
