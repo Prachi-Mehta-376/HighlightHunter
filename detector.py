@@ -104,7 +104,7 @@ def detect_highlights(
     min_area: int = 100,
     min_width: int = 20,
     min_height: int = 10,
-    max_aspect: float = 60.0,
+    max_aspect: float = 80.0,
     thresholds: Dict = DEFAULT_THRESHOLDS,
 ) -> List:
     """Detect highlighted regions in a *pil_image*.
